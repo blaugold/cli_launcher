@@ -63,6 +63,14 @@ void main() {
           );
           expect(stdout, contains('local=null'));
           expect(stdout, contains('global=1.0.0'));
+          expect(stdout, contains('localKind=null'));
+          expect(
+            stdout,
+            contains(switch (installMethod) {
+              InstallMethod.pathActivated => 'globalKind=source',
+              InstallMethod.dartInstall => 'globalKind=dartInstall',
+            }),
+          );
           expect(stderr, contains('No local installation found'));
         });
 
@@ -94,6 +102,7 @@ void main() {
           );
           expect(stdout, contains('local=1.0.0'));
           expect(stdout, contains('global=1.0.0'));
+          expect(stdout, contains('localKind=local'));
           expect(stderr, contains('isSelf: false'));
           expect(stderr, contains('Launching local installation'));
         });
@@ -687,7 +696,9 @@ void main(List<String> args) {
       entrypoint: (args, context) {
         print(
           'local=\${context.localInstallation?.version} '
-          'global=\${context.globalInstallation?.version}',
+          'global=\${context.globalInstallation?.version} '
+          'localKind=\${context.localInstallation?.kind?.name} '
+          'globalKind=\${context.globalInstallation?.kind?.name}',
         );
       },
     ),
@@ -1127,7 +1138,9 @@ void main(List<String> args) {
       entrypoint: (args, context) {
         print(
           'local=\${context.localInstallation?.version} '
-          'global=\${context.globalInstallation?.version}',
+          'global=\${context.globalInstallation?.version} '
+          'localKind=\${context.localInstallation?.kind?.name} '
+          'globalKind=\${context.globalInstallation?.kind?.name}',
         );
 
         if (args.contains('--print-path')) {
