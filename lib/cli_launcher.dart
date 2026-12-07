@@ -88,6 +88,25 @@ class ExecutableName {
   }
 }
 
+/// How an [ExecutableInstallation] was installed.
+enum InstallationKind {
+  /// Activated with `dart pub global activate` from pub.dev or git, and located
+  /// in the pub cache.
+  pubCache,
+
+  /// Installed with `dart install`.
+  dartInstall,
+
+  /// Launched from the source of a package, or from a snapshot in its
+  /// `.dart_tool` directory, for example with `dart run` or after
+  /// `dart pub global activate --source path`.
+  source,
+
+  /// A dependency of a project, or the package itself, found by searching from
+  /// the working directory.
+  local,
+}
+
 /// Describes an installation of an executable.
 class ExecutableInstallation {
   /// Creates a new executable installation.
@@ -95,6 +114,7 @@ class ExecutableInstallation {
     String? version,
     required this.name,
     required this.isSelf,
+    this.kind,
     bool? isFromPath,
     bool? requiresFlutter,
     required this.packageRoot,
@@ -116,6 +136,12 @@ class ExecutableInstallation {
   /// This is typically true when launching the executable during development
   /// from withing the package source directory.
   final bool isSelf;
+
+  /// How the executable was installed.
+  ///
+  /// This is `null` when it is unknown, for example when the context was passed
+  /// on by an older version of `cli_launcher`.
+  final InstallationKind? kind;
 
   /// Whether the package containing the executable is dependent on through a
   /// path dependency, if known.
@@ -326,6 +352,7 @@ class ExecutableInstallation {
       version: json['v'] as String?,
       name: ExecutableName._fromJson((json['e']! as Map).cast()),
       isSelf: json['s']! as bool,
+      kind: InstallationKind.values.asNameMap()[json['k']],
       isFromPath: json['fp'] as bool?,
       requiresFlutter: json['f'] as bool?,
       packageRoot: packageRoot,
@@ -340,6 +367,7 @@ class ExecutableInstallation {
       'v': _version,
       'e': name._toJson(),
       's': isSelf,
+      'k': kind?.name,
       'fp': _isFromPath,
       'f': _requiresFlutter,
       'p': packageRoot.path,
@@ -366,6 +394,7 @@ Future<ExecutableInstallation> _findGlobalInstallation(
   _debug('Platform.resolvedExecutable: ${Platform.resolvedExecutable}');
 
   final Directory packageRoot;
+  final InstallationKind kind;
   Directory? lockFileRootOverride;
 
   final scriptPath = Platform.script.toFilePath();
@@ -376,6 +405,7 @@ Future<ExecutableInstallation> _findGlobalInstallation(
     // is located in the `bin` directory in a generated package.
     // This package is located in `<pub-cache>/global_packages/<package>`.
     packageRoot = File(scriptPath).parent.parent;
+    kind = InstallationKind.pubCache;
     _debug(
       'Detected pub cache global installation at ${_relativePath(packageRoot.path)}.',
     );
@@ -389,6 +419,7 @@ Future<ExecutableInstallation> _findGlobalInstallation(
       executable,
     );
     packageRoot = root;
+    kind = InstallationKind.source;
     lockFileRootOverride = lockFileRoot;
     _debug(
       'Detected path-activated installation at ${_relativePath(packageRoot.path)}.',
@@ -406,6 +437,7 @@ Future<ExecutableInstallation> _findGlobalInstallation(
     // for AOT-compiled binaries, Platform.script may not contain the actual
     // binary path (e.g. when invoked via a shell).
     packageRoot = File(Platform.resolvedExecutable).parent.parent.parent;
+    kind = InstallationKind.dartInstall;
     _debug(
       'Detected dart install installation at ${_relativePath(packageRoot.path)}.',
     );
@@ -425,6 +457,7 @@ Future<ExecutableInstallation> _findGlobalInstallation(
   return ExecutableInstallation(
     name: executable,
     isSelf: false,
+    kind: kind,
     packageRoot: packageRoot,
     lockFileRoot: lockFileRootOverride,
   );
@@ -516,6 +549,7 @@ Future<ExecutableInstallation?> _findSourceInstallation(
     return ExecutableInstallation(
       name: executable,
       isSelf: false,
+      kind: InstallationKind.source,
       packageRoot: root,
       lockFileRoot: lockFileRoot,
     );
@@ -612,6 +646,7 @@ ExecutableInstallation? _findLocalInstallation(
       return ExecutableInstallation(
         name: executable,
         isSelf: isSelf,
+        kind: InstallationKind.local,
         packageRoot: packageRoot,
         lockFileRoot: lockFileRoot,
       );

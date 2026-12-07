@@ -34,6 +34,8 @@ void main() {
         expect(data['localVersion'], '1.0.0');
         expect(data['globalFromPath'], source == _Source.path);
         expect(data['localFromPath'], source == _Source.path);
+        expect(data['globalKind'], 'source');
+        expect(data['localKind'], 'local');
         expect(
           data['directory'],
           Directory(consumer).resolveSymbolicLinksSync(),
@@ -71,6 +73,10 @@ void main() {
         expect(global['version'], '1.0.0');
         expect(global['globalVersion'], '1.0.0');
         expect(global['globalFromPath'], source == _Source.path);
+        expect(
+          global['globalKind'],
+          source == _Source.path ? 'source' : 'pubCache',
+        );
         expect(global['localVersion'], isNull);
 
         final sameVersionConsumer = await fixture.consumer(
@@ -146,6 +152,7 @@ void main() {
     final cached = _output(await fixture.run([snapshot], cwd: fixture.empty));
     expect(cached['globalVersion'], '1.0.0');
     expect(cached['globalFromPath'], isTrue);
+    expect(cached['globalKind'], 'source');
     expect(cached['localVersion'], isNull);
   });
 }
@@ -245,6 +252,8 @@ Future<void> main(List<String> args) async {
         'localVersion': context.localInstallation?.version,
         'globalFromPath': context.globalInstallation?.isFromPath,
         'localFromPath': context.localInstallation?.isFromPath,
+        'globalKind': context.globalInstallation?.kind?.name,
+        'localKind': context.localInstallation?.kind?.name,
         'directory': Directory.current.resolveSymbolicLinksSync(),
         'args': args,
       })}');
