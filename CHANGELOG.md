@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-07
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`cli_launcher` - `v0.3.5`](#cli_launcher---v035)
+
+---
+
+#### `cli_launcher` - `v0.3.5`
+
+ - **FEAT**: expose how an executable was installed ([#30](https://github.com/blaugold/cli_launcher/issues/30)). ([c9fdde03](https://github.com/blaugold/cli_launcher/commit/c9fdde0307a72b9d9aa1790d9449ae6ce57cd21a))
+
+## 0.3.5
+
+ - **FEAT**: expose how an executable was installed ([#30](https://github.com/blaugold/cli_launcher/issues/30)). ([c9fdde03](https://github.com/blaugold/cli_launcher/commit/c9fdde0307a72b9d9aa1790d9449ae6ce57cd21a))
+
+
 ## 2026-10-23
 
 ### Changes
